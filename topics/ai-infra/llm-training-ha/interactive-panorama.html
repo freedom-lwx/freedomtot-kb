@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>云端大模型训练高可用（HA）全景交互图解</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-4: #7c3aed;
+      --chart-5: #9333ea;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --card-border: #263244;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-4: #a78bfa;
+      --chart-5: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .page-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .topbar-left h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .topbar-left p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+    }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 13px;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      user-select: none;
+    }
+    .clickable { cursor: pointer; transition: opacity 0.15s ease; }
+    .clickable:hover { opacity: 0.92; }
+    .inspector {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .inspector-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid;
+    }
+    .metrics {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>云端大模型训练高可用（HA）全景交互图解</h1>
+        <p>事前预防 + L0~L4 五级纵深防线 + 三大支撑底座 · 点击任意模块联动查看依赖关系与跨超要点</p>
+      </div>
+      <div class="nav-btns">
+        <a class="btn" href="../../../index.html">← 知识库首页</a>
+        <a class="btn" href="./interactive-architecture.html">切换：底座与组装演示</a>
+        <a class="btn" href="./llm-training-ha-architecture.pdf">下载 7 页 PDF</a>
+        <button class="btn" id="themeBtn" type="button">深浅主题</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <strong>点击下方任意防线或底座卡片进行交互剖析</strong>
+        <span style="color:var(--muted-foreground);">故障由轻到重逐级降级 →</span>
+      </div>
+
+      <svg id="panorama" viewBox="0 0 860 326" role="img" aria-label="大模型训练高可用全景图"></svg>
+
+      <div class="inspector">
+        <div class="inspector-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="detBadge" class="badge"></span>
+            <span id="detTitle" style="font-size:15px;font-weight:700;"></span>
+          </div>
+          <span id="detMetrics" class="metrics"></span>
+        </div>
+        <div id="detBody"></div>
+        <div id="detCross" style="color:var(--muted-foreground);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const svg = document.getElementById("panorama");
+    const detBadge = document.getElementById("detBadge");
+    const detTitle = document.getElementById("detTitle");
+    const detMetrics = document.getElementById("detMetrics");
+    const detBody = document.getElementById("detBody");
+    const detCross = document.getElementById("detCross");
+
+    let selectedId = "L2";
+
+    const NODES = {
+      PRE: {
+        badge: "事前预防",
+        color: "var(--chart-4)",
+        title: "全栈监控、巡检与亚健康主动治理（把故障挡在训练前）",
+        metrics: "目标：降低故障发生率 / 拉高集群 MTBF",
+        deps: ["B1"],
+        body: "<strong>定位：</strong>在故障演变成训练中断前主动拦截——上训前做算力/网络 Burn-in 体检踢出劣质卡；训练中持续监测慢节点、光模块丢包劣化、HBM 可纠正 ECC 飙升及云宿主机维护事件，提前触发优雅热迁移或主动保存。",
+        cross: "<strong>跨超要点：</strong>需同时监测超节点内 UB/NVLink 总线误码与跨超 RoCE/IB 光链路抖动，防止单超亚健康拖慢全集群步速。"
+      },
+      L0: {
+        badge: "L0 防线",
+        color: "var(--muted-foreground)",
+        title: "硬件与网络底层自愈（算子/链路微秒~毫秒级）",
+        metrics: "恢复耗时：ms 级 ｜ 进度损失：0",
+        deps: ["B1"],
+        body: "<strong>定位：</strong>最轻量的无感容错层。通过 HBM ECC 单比特纠错、通信协议层重传、多平面路由快切与算子级局部重试，把瞬时软错误直接消化在底层，上层训练循环完全无感知。",
+        cross: "<strong>跨超要点：</strong>跨超光网络多轨道（Multi-Rail）路由快切尤为关键，避免短暂链路抖动直接引爆全局集合通信超时。"
+      },
+      L1: {
+        badge: "L1 防线",
+        color: "var(--primary)",
+        title: "Step 快恢（进程不退 · 内存副本原地/热备复活）",
+        metrics: "恢复耗时：秒级~数十秒 ｜ 进度损失：≤ 1 Step ｜ 云存储 IO：0",
+        deps: ["B1", "B2"],
+        body: "<strong>与断点续训的关系：</strong>属于<strong>免落盘、免重启</strong>的在线演进形态——跳过了传统断点续训的“写云存储 + 杀进程重拉起”链路，仅依赖底座②（内存副本 + Step 对齐）完成坏页隔离/热备顶替与当前 Step 重算。",
+        cross: "<strong>跨超要点：</strong>热备卡必须同超节点强亲和，且建链收敛在受损单超节点内（双平面解耦），避免波及其他健康超节点重建大通信域。"
+      },
+      L2: {
+        badge: "L2 桥梁防线",
+        color: "var(--warning)",
+        title: "临终遗言 TTP（内存副本与断点续训的交汇桥梁）",
+        metrics: "恢复耗时：分钟级（换机） ｜ 进度损失：≤ 1 Step ｜ 需一次落盘",
+        deps: ["B1", "B2", "B3"],
+        body: "<strong>与断点续训的关系：</strong>它是<strong>“临终版的断点续训”</strong>！左脚踩在底座②（用存活内存副本拼齐当前 Step 状态），右脚踩在底座③（落盘云存储 + 云调度换机加载续训）。当 L1 失败或整机/整超宕机时，它把重启恢复的进度损失也拉平到 ≤ 1 Step。",
+        cross: "<strong>跨超要点：</strong>DP 副本须跨超反亲和并多超打散，防整超失联绝户或单一幸存超节点代写打爆内存/出口带宽；写盘前须全局仲裁防跨超脑裂。"
+      },
+      L3: {
+        badge: "L3 根基防线",
+        color: "var(--success)",
+        title: "定时异步断点续训（Periodic Async CKPT + Resume · 终极压舱石）",
+        metrics: "恢复耗时：分钟级 ｜ 进度损失：1 个 CKPT 周期（如 30m~2h）",
+        deps: ["B1", "B3"],
+        body: "<strong>与前两者的层级关系：</strong>从范式看它是整个容错体系的<strong>最底层根基</strong>（不依赖任何易失内存）；从故障梯队看它是 <strong>L1/L2 双双失效时的最终保底</strong>（如多点并发故障击穿副本、TTP 写盘超时熔断、Loss 发散需人为回滚更早历史版本、整集群停电迁移）。",
+        cross: "<strong>跨超要点：</strong>万卡级定时 CKPT 体积达数十 TB，必须依托本地 MemFS + 后台异步持久化（ACP）彻底与前台计算解耦，严防周期性卡顿拉低 MFU。"
+      },
+      L4: {
+        badge: "L4 弹性兜底",
+        color: "var(--chart-5)",
+        title: "弹性缩容 / 拓扑重构续训（无备用机时的不停训兜底）",
+        metrics: "恢复耗时：数分钟 ｜ 进度损失：视源 CKPT（L2 或 L3）",
+        deps: ["B1", "B3"],
+        body: "<strong>与断点续训的关系：</strong>建立在 L2 临终 CKPT 或 L3 定时 CKPT 之上的高阶续训模式。当云资源池彻底没有备用节点/超节点可顶替时，自动降低 DP 并行度并做权重 Resharding 重切分，用剩余健康算力继续跑完训练。",
+        cross: "<strong>跨超要点：</strong>跨超缩容通常以<strong>整超节点（或等分切片）</strong>为缩容粒度，以保证剩余超节点仍维持对称的 TP/EP/PP 拓扑与高带宽效率。"
+      },
+      B1: {
+        badge: "底层底座 1",
+        color: "var(--primary)",
+        title: "算力纳管与拓扑感知调度（Volcano / ClusterD / NodeD）",
+        metrics: "支撑范围：事前预防 + L0 ~ L4 全链路",
+        deps: [],
+        body: "<strong>核心职责：</strong>把异构算力、网络平面与超节点拓扑抽象纳管；既保证 TP/EP 同超强亲和，又保证 DP 副本跨超反亲和；故障时负责健康定界、坏卡/坏超精准隔离，并根据热备余量裁决走 L1、L2 还是 L3/L4。",
+        cross: "<strong>跨超要点：</strong>将超节点作为一等资源对象纳管，支持超节点内亚粒度隔离（不因坏 1 张卡而踢掉整台 384 卡超节点）与防碎片化切片。"
+      },
+      B2: {
+        badge: "底层底座 2",
+        color: "var(--warning)",
+        title: "内存状态冗余 + Step 级一致性对齐（Replica Optimizer）",
+        metrics: "支撑范围：专属赋能 L1 Step 快恢 & L2 临终遗言",
+        deps: [],
+        body: "<strong>核心职责：</strong>平时在 DP 组内跨故障域维持优化器/权重多副本，并用安全锚点锁定每个 Step 的版本号、DataLoader 游标与 RNG 种子（配合错峰提交防主副同时写坏），使 L1 和 L2 都能做到进度损失 ≤ 1 Step。",
+        cross: "<strong>跨超要点：</strong>分层副本设计——超节点内保快速回填，跨超保整超容灾；同时以状态机与全局仲裁防止跨超步调撕裂。"
+      },
+      B3: {
+        badge: "底层底座 3",
+        color: "var(--success)",
+        title: "多级存储与异步持久化（MemFS / ACP / 云存储 OBS·SFS·CPFS）",
+        metrics: "支撑范围：专属赋能 L2 临终遗言 & L3/L4 持久化断点续训",
+        deps: [],
+        body: "<strong>核心职责：</strong>破解云上存算分离的 I/O 瓶颈。写入时先秒级落入本地 DRAM MemFS 缓冲再后台异步刷入远端持久存储（配 Watchdog 超时保护）；重启恢复时通过多级缓存/超平面广播加速全集群加载。",
+        cross: "<strong>跨超要点：</strong>支持利用健康超节点的池化内存做近端缓存，新拉起的替补超节点可直接通过高速 Scale-Out 网近端拉取，绕开远端云存储冷读瓶颈。"
+      }
+    };
+
+    function isHighlighted(id) {
+      if (selectedId === id) return "selected";
+      const cur = NODES[selectedId];
+      if (cur && cur.deps && cur.deps.includes(id)) return "dep";
+      return "normal";
+    }
+
+    function boxStyle(id, accent) {
+      const st = isHighlighted(id);
+      if (st === "selected") return { fill: accent, fillOp: "0.14", stroke: accent, sw: "2.4" };
+      if (st === "dep") return { fill: accent, fillOp: "0.08", stroke: accent, sw: "1.8" };
+      return { fill: "var(--card)", fillOp: "1", stroke: "var(--card-border)", sw: "1.2" };
+    }
+
+    function render() {
+      const sPRE = boxStyle("PRE", "var(--chart-4)");
+      const sL0 = boxStyle("L0", "var(--muted-foreground)");
+      const sL1 = boxStyle("L1", "var(--primary)");
+      const sL2 = boxStyle("L2", "var(--warning)");
+      const sL3 = boxStyle("L3", "var(--success)");
+      const sL4 = boxStyle("L4", "var(--chart-5)");
+      const sB1 = boxStyle("B1", "var(--primary)");
+      const sB2 = boxStyle("B2", "var(--warning)");
+      const sB3 = boxStyle("B3", "var(--success)");
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr-deg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted-foreground)" />
+          </marker>
+        </defs>
+
+        <g class="clickable" data-id="PRE">
+          <rect x="12" y="4" width="836" height="28" rx="6" fill="${sPRE.fill}" fill-opacity="${sPRE.fillOp}" stroke="${sPRE.stroke}" stroke-width="${sPRE.sw}" />
+          <text x="24" y="22" font-size="12" font-weight="700" fill="var(--foreground)">事前预防层：</text>
+          <text x="104" y="22" font-size="12" fill="var(--muted-foreground)">上训前压测体检（踢坏卡） · 训练中亚健康/慢节点监测 · 光链路劣化预警 · 云维护主动热迁移</text>
+        </g>
+
+        <path d="M 156 54 L 156 44 L 198 44 M 472 44 L 514 44 L 514 54" fill="none" stroke="var(--primary)" stroke-width="1.5" />
+        <text x="335" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">共享内存副本 + Step 对齐（损失 ≤ 1 Step）</text>
+
+        <g class="clickable" data-id="L0">
+          <rect x="12" y="60" width="128" height="132" rx="8" fill="${sL0.fill}" fill-opacity="${sL0.fillOp}" stroke="${sL0.stroke}" stroke-width="${sL0.sw}" />
+          <text x="76" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted-foreground)">L0 底层自愈</text>
+          <line x1="24" y1="90" x2="128" y2="90" stroke="var(--card-border)" />
+          <text x="76" y="110" text-anchor="middle" font-size="12" fill="var(--foreground)">ECC 纠错</text>
+          <text x="76" y="129" text-anchor="middle" font-size="12" fill="var(--foreground)">链路重传/快切</text>
+          <text x="76" y="152" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">ms 级 · 业务无感</text>
+          <rect x="28" y="164" width="96" height="20" rx="4" fill="var(--muted-foreground)" fill-opacity="0.14" />
+          <text x="76" y="178" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">损失：0</text>
+        </g>
+
+        <line x1="141" y1="126" x2="154" y2="126" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arr-deg)" />
+
+        <g class="clickable" data-id="L1">
+          <rect x="156" y="60" width="170" height="132" rx="8" fill="${sL1.fill}" fill-opacity="${sL1.fillOp}" stroke="${sL1.stroke}" stroke-width="${sL1.sw}" />
+          <text x="241" y="81" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--primary)">L1 Step 快恢</text>
+          <line x1="168" y1="90" x2="314" y2="90" stroke="var(--card-border)" />
+          <text x="241" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">原地重算 / 热备顶替</text>
+          <text x="241" y="129" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">不退进程 · 0 云存储 IO</text>
+          <text x="241" y="150" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">恢复：秒级 ~ 数十秒</text>
+          <rect x="176" y="164" width="130" height="20" rx="4" fill="var(--primary)" fill-opacity="0.16" />
+          <text x="241" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">免重启 · 损失 ≤1步</text>
+        </g>
+
+        <line x1="327" y1="126" x2="340" y2="126" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arr-deg)" />
+
+        <g class="clickable" data-id="L2">
+          <rect x="342" y="60" width="172" height="132" rx="8" fill="${sL2.fill}" fill-opacity="${sL2.fillOp}" stroke="${sL2.stroke}" stroke-width="${sL2.sw}" />
+          <text x="428" y="81" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--warning)">L2 临终遗言 (TTP)</text>
+          <line x1="354" y1="90" x2="502" y2="90" stroke="var(--card-border)" />
+          <text x="428" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">副本拼装 → 落盘换机</text>
+          <text x="428" y="129" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">内存底座 × 断点续训</text>
+          <text x="428" y="150" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">恢复：分钟级（云调度）</text>
+          <rect x="360" y="164" width="136" height="20" rx="4" fill="var(--warning)" fill-opacity="0.18" />
+          <text x="428" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">★ 桥梁 · 损失 ≤1步</text>
+        </g>
+
+        <line x1="515" y1="126" x2="528" y2="126" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arr-deg)" />
+
+        <g class="clickable" data-id="L3">
+          <rect x="530" y="60" width="170" height="132" rx="8" fill="${sL3.fill}" fill-opacity="${sL3.fillOp}" stroke="${sL3.stroke}" stroke-width="${sL3.sw}" />
+          <text x="615" y="81" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--success)">L3 定时断点续训</text>
+          <line x1="542" y1="90" x2="688" y2="90" stroke="var(--card-border)" />
+          <text x="615" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">周期异步 CKPT + 重启</text>
+          <text x="615" y="129" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">脱离内存 · 远端持久化</text>
+          <text x="615" y="150" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">损失：1 个定时周期</text>
+          <rect x="550" y="164" width="130" height="20" rx="4" fill="var(--success)" fill-opacity="0.16" />
+          <text x="615" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">终极压舱石兜底</text>
+        </g>
+
+        <line x1="701" y1="126" x2="714" y2="126" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arr-deg)" />
+
+        <g class="clickable" data-id="L4">
+          <rect x="716" y="60" width="132" height="132" rx="8" fill="${sL4.fill}" fill-opacity="${sL4.fillOp}" stroke="${sL4.stroke}" stroke-width="${sL4.sw}" />
+          <text x="782" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-5)">L4 弹性缩容续训</text>
+          <line x1="728" y1="90" x2="836" y2="90" stroke="var(--card-border)" />
+          <text x="782" y="110" text-anchor="middle" font-size="12" fill="var(--foreground)">无备机降 DP</text>
+          <text x="782" y="129" text-anchor="middle" font-size="12" fill="var(--foreground)">权重重切分</text>
+          <text x="782" y="150" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">基于 L2/L3 CKPT</text>
+          <rect x="730" y="164" width="104" height="20" rx="4" fill="var(--chart-5)" fill-opacity="0.14" />
+          <text x="782" y="178" text-anchor="middle" font-size="12" font-weight="600" fill="var(--chart-5)">缺卡不停训</text>
+        </g>
+
+        <path d="M 342 197 L 342 208 L 424 208 M 766 208 L 848 208 L 848 197" fill="none" stroke="var(--success)" stroke-width="1.5" />
+        <text x="595" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">广义“断点续训”范式（持久化 CKPT + 云调度加载续跑）</text>
+
+        <g class="clickable" data-id="B1">
+          <rect x="12" y="226" width="270" height="94" rx="8" fill="${sB1.fill}" fill-opacity="${sB1.fillOp}" stroke="${sB1.stroke}" stroke-width="${sB1.sw}" stroke-dasharray="${isHighlighted('B1') === 'normal' ? '5 3' : 'none'}" />
+          <text x="24" y="247" font-size="12" font-weight="700" fill="var(--primary)">底座 1：算力纳管与拓扑感知调度</text>
+          <text x="24" y="268" font-size="12" fill="var(--foreground)">超节点拓扑建模 · 亲和/反亲和编排</text>
+          <text x="24" y="287" font-size="12" fill="var(--muted-foreground)">同超热备池 · 亚粒度故障隔离与裁决</text>
+          <text x="24" y="308" font-size="12" font-weight="600" fill="var(--primary)">支撑：事前预防 + L0 ~ L4 全链路</text>
+        </g>
+
+        <g class="clickable" data-id="B2">
+          <rect x="295" y="226" width="270" height="94" rx="8" fill="${sB2.fill}" fill-opacity="${sB2.fillOp}" stroke="${sB2.stroke}" stroke-width="${sB2.sw}" stroke-dasharray="${isHighlighted('B2') === 'normal' ? '5 3' : 'none'}" />
+          <text x="307" y="247" font-size="12" font-weight="700" fill="var(--warning)">底座 2：内存状态冗余 + Step 对齐</text>
+          <text x="307" y="268" font-size="12" fill="var(--foreground)">跨超副本优化器 · 错峰提交防半写</text>
+          <text x="307" y="287" font-size="12" fill="var(--muted-foreground)">绑定版本号 + DataLoader游标 + RNG</text>
+          <text x="307" y="308" font-size="12" font-weight="600" fill="var(--warning)">支撑：L1 Step 快恢 &amp; L2 临终遗言</text>
+        </g>
+
+        <g class="clickable" data-id="B3">
+          <rect x="578" y="226" width="270" height="94" rx="8" fill="${sB3.fill}" fill-opacity="${sB3.fillOp}" stroke="${sB3.stroke}" stroke-width="${sB3.sw}" stroke-dasharray="${isHighlighted('B3') === 'normal' ? '5 3' : 'none'}" />
+          <text x="590" y="247" font-size="12" font-weight="700" fill="var(--success)">底座 3：分级存储与异步持久化 ACP</text>
+          <text x="590" y="268" font-size="12" fill="var(--foreground)">MemFS 缓冲吸纳 + 异步刷远端云存储</text>
+          <text x="590" y="287" font-size="12" fill="var(--muted-foreground)">Watchdog 熔断 · 多级缓存广播加载</text>
+          <text x="590" y="308" font-size="12" font-weight="600" fill="var(--success)">支撑：L2 临终遗言 &amp; L3/L4 续训</text>
+        </g>
+      `;
+
+      svg.querySelectorAll(".clickable").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedId = el.dataset.id;
+          render();
+        });
+      });
+
+      const info = NODES[selectedId];
+      detBadge.textContent = info.badge;
+      detBadge.style.color = info.color;
+      detBadge.style.borderColor = info.color;
+      detTitle.textContent = info.title;
+      detMetrics.textContent = info.metrics;
+      detBody.innerHTML = info.body;
+      detCross.innerHTML = info.cross;
+    }
+
+    const savedTheme = localStorage.getItem("kb-theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+      localStorage.setItem("kb-theme", cur);
+    });
+
+    render();
+  </script>
+</body>
+</html>

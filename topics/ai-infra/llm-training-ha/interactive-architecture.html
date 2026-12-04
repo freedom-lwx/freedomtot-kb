@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>共享底座 + Step 快恢与临终遗言组装交互图解</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --card-border: #263244;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    @keyframes pulseRing { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.35; } }
+    .anim-flow { stroke-dasharray: 6 6; animation: dashFlow 0.9s linear infinite; }
+    .anim-flow-slow { stroke-dasharray: 5 5; animation: dashFlow 1.4s linear infinite; }
+    .anim-pulse { animation: pulseRing 1.3s ease-in-out infinite; }
+    .page-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .topbar-left h1 { margin: 0; font-size: 19px; font-weight: 800; }
+    .topbar-left p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-bar { display: none; align-items: center; gap: 6px; }
+    .step-bar.show { display: flex; }
+    .step-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      user-select: none;
+    }
+    .caption {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .caption-tag {
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>共享容错底座与双上层应用组装（Step 快恢 vs 临终遗言）</h1>
+        <p>切换顶部 4 个视角，或点击分步演进 / 自动演示查看底层状态冗余与 Step 对齐机制</p>
+      </div>
+      <div class="nav-btns">
+        <a class="btn" href="../../../index.html">← 知识库首页</a>
+        <a class="btn" href="./interactive-panorama.html">切换：高可用全景图</a>
+        <a class="btn" href="./llm-training-ha-architecture.pdf">下载 7 页 PDF</a>
+        <button class="btn" id="themeBtn" type="button">深浅主题</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <div class="tabs" role="tablist">
+          <button data-tab="overview" class="tab-btn" type="button">全局组装总览</button>
+          <button data-tab="base" class="tab-btn" type="button">① 共享底座拆解</button>
+          <button data-tab="step" class="tab-btn" type="button">② 组装：Step快恢</button>
+          <button data-tab="ttp" class="tab-btn" type="button">③ 组装：临终遗言</button>
+        </div>
+        <div id="stepControls" class="step-bar">
+          <div id="stepPills" style="display:flex;gap:5px;"></div>
+          <button id="playBtn" class="btn" type="button">▶ 演示</button>
+        </div>
+      </div>
+
+      <svg id="diagram" viewBox="0 0 820 350" role="img" aria-label="大模型训练容错底座与组装图示"></svg>
+
+      <div class="caption">
+        <div id="captionText" style="flex:1;min-width:260px;"></div>
+        <span id="captionTag" class="caption-tag"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const svg = document.getElementById("diagram");
+    const stepControls = document.getElementById("stepControls");
+    const stepPills = document.getElementById("stepPills");
+    const playBtn = document.getElementById("playBtn");
+    const captionText = document.getElementById("captionText");
+    const captionTag = document.getElementById("captionTag");
+
+    let currentTab = "overview";
+    let currentStep = 0;
+    let playTimer = null;
+
+    const COMMON_DEFS = `
+      <defs>
+        <marker id="arr-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--primary)" />
+        </marker>
+        <marker id="arr-success" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--success)" />
+        </marker>
+        <marker id="arr-warning" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--warning)" />
+        </marker>
+        <marker id="arr-error" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--error)" />
+        </marker>
+      </defs>
+    `;
+
+    function renderOverview() {
+      return COMMON_DEFS + `
+        <rect x="12" y="10" width="368" height="148" rx="10" fill="var(--primary)" fill-opacity="0.06" stroke="var(--primary)" stroke-width="1.5" />
+        <text x="26" y="34" font-size="13" font-weight="700" fill="var(--primary)">应用 A：Step 快恢（第一防线 · 原地复活）</text>
+        <rect x="26" y="44" width="340" height="22" rx="4" fill="var(--primary)" fill-opacity="0.12" />
+        <text x="196" y="59" text-anchor="middle" font-size="12" fill="var(--foreground)">轻/中故障 · 进程不退 · 零云存储IO · 秒级恢复</text>
+
+        <rect x="26" y="78" width="98" height="66" rx="6" fill="var(--card)" stroke="var(--card-border)" />
+        <text x="75" y="101" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">1. 局部隔离</text>
+        <text x="75" y="121" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">坏页/闪断复位</text>
+        <text x="75" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">或热备卡接入</text>
+
+        <line x1="124" y1="111" x2="145" y2="111" stroke="var(--primary)" stroke-width="1.6" marker-end="url(#arr-primary)" />
+
+        <rect x="147" y="78" width="98" height="66" rx="6" fill="var(--card)" stroke="var(--primary)" stroke-width="1.3" />
+        <text x="196" y="101" text-anchor="middle" font-size="12" font-weight="600" fill="var(--primary)">2. 副本回填</text>
+        <text x="196" y="121" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">RDMA/HCCS</text>
+        <text x="196" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">直传修复状态</text>
+
+        <line x1="245" y1="111" x2="266" y2="111" stroke="var(--primary)" stroke-width="1.6" marker-end="url(#arr-primary)" />
+
+        <rect x="268" y="78" width="98" height="66" rx="6" fill="var(--card)" stroke="var(--success)" stroke-width="1.3" />
+        <text x="317" y="101" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">3. 原地重算</text>
+        <text x="317" y="121" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">回退当前Step</text>
+        <text x="317" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">立刻继续训练</text>
+
+        <line x1="382" y1="84" x2="438" y2="84" stroke="var(--error)" stroke-width="2" class="anim-flow" marker-end="url(#arr-error)" />
+        <text x="410" y="69" text-anchor="middle" font-size="12" font-weight="600" fill="var(--error)">失败</text>
+        <text x="410" y="103" text-anchor="middle" font-size="12" font-weight="600" fill="var(--error)">降级兜底</text>
+
+        <rect x="440" y="10" width="368" height="148" rx="10" fill="var(--warning)" fill-opacity="0.06" stroke="var(--warning)" stroke-width="1.5" />
+        <text x="454" y="34" font-size="13" font-weight="700" fill="var(--warning)">应用 B：临终遗言 TTP（最终兜底 · 留档换机）</text>
+        <rect x="454" y="44" width="340" height="22" rx="4" fill="var(--warning)" fill-opacity="0.14" />
+        <text x="624" y="59" text-anchor="middle" font-size="12" fill="var(--foreground)">重故障/云驱逐 · 写完退出 · 进度损失 ≤1 Step</text>
+
+        <rect x="454" y="78" width="98" height="66" rx="6" fill="var(--card)" stroke="var(--warning)" stroke-width="1.3" />
+        <text x="503" y="101" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warning)">1. 存活拼装</text>
+        <text x="503" y="121" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">健康卡认领</text>
+        <text x="503" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">凑齐缺失分片</text>
+
+        <line x1="552" y1="111" x2="573" y2="111" stroke="var(--warning)" stroke-width="1.6" marker-end="url(#arr-warning)" />
+
+        <rect x="575" y="78" width="98" height="66" rx="6" fill="var(--card)" stroke="var(--card-border)" />
+        <text x="624" y="101" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">2. 紧急落盘</text>
+        <text x="624" y="121" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">对齐Step N后</text>
+        <text x="624" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">刷入云存储</text>
+
+        <line x1="673" y1="111" x2="694" y2="111" stroke="var(--warning)" stroke-width="1.6" marker-end="url(#arr-warning)" />
+
+        <rect x="696" y="78" width="98" height="66" rx="6" fill="var(--card)" stroke="var(--card-border)" />
+        <text x="745" y="101" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">3. 云端接力</text>
+        <text x="745" y="121" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">换新机拉起</text>
+        <text x="745" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">读遗言续训</text>
+
+        <circle cx="160" cy="232" r="4" fill="var(--primary)" />
+        <path d="M 160 228 L 160 162" fill="none" stroke="var(--primary)" stroke-width="1.8" class="anim-flow-slow" marker-end="url(#arr-primary)" />
+        <circle cx="480" cy="232" r="4" fill="var(--success)" />
+        <path d="M 476 230 C 430 212, 345 202, 317 162" fill="none" stroke="var(--success)" stroke-width="1.8" class="anim-flow-slow" marker-end="url(#arr-success)" />
+        <circle cx="340" cy="232" r="4" fill="var(--warning)" />
+        <path d="M 344 230 C 390 202, 460 185, 503 162" fill="none" stroke="var(--warning)" stroke-width="1.8" class="anim-flow-slow" marker-end="url(#arr-warning)" />
+        <circle cx="660" cy="232" r="4" fill="var(--warning)" />
+        <path d="M 660 228 L 660 162" fill="none" stroke="var(--warning)" stroke-width="1.8" class="anim-flow-slow" marker-end="url(#arr-warning)" />
+
+        <rect x="74" y="184" width="172" height="22" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="1" />
+        <text x="160" y="199" text-anchor="middle" font-size="12" fill="var(--primary)">读取副本 → 卡间修复</text>
+        <rect x="276" y="203" width="140" height="22" rx="4" fill="var(--card)" stroke="var(--success)" stroke-width="1" />
+        <text x="346" y="218" text-anchor="middle" font-size="12" fill="var(--success)">回滚至 Step 起点</text>
+        <rect x="424" y="166" width="142" height="22" rx="4" fill="var(--card)" stroke="var(--warning)" stroke-width="1" />
+        <text x="495" y="181" text-anchor="middle" font-size="12" fill="var(--warning)">借副本拼装全量</text>
+        <rect x="576" y="188" width="168" height="22" rx="4" fill="var(--card)" stroke="var(--warning)" stroke-width="1" />
+        <text x="660" y="203" text-anchor="middle" font-size="12" fill="var(--warning)">清洗脏态对齐 Step N</text>
+
+        <rect x="12" y="232" width="796" height="110" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 3" />
+        <text x="26" y="253" font-size="13" font-weight="700" fill="var(--foreground)">共享容错底座（平时常驻内存/显存，无需每步写云存储）</text>
+
+        <rect x="26" y="264" width="376" height="68" rx="7" fill="var(--primary)" fill-opacity="0.08" stroke="var(--primary)" stroke-opacity="0.45" />
+        <text x="40" y="286" font-size="12" font-weight="700" fill="var(--primary)">底座①：跨故障域状态冗余 (Replica Optimizer / 内存热备)</text>
+        <text x="40" y="305" font-size="12" fill="var(--foreground)">DP 组内将优化器/权重分片跨物理机互为镜像备份</text>
+        <text x="40" y="323" font-size="12" fill="var(--muted-foreground)">保证单卡甚至单机失效时，全量状态仍在集群内存中</text>
+
+        <rect x="418" y="264" width="376" height="68" rx="7" fill="var(--success)" fill-opacity="0.08" stroke="var(--success)" stroke-opacity="0.45" />
+        <text x="432" y="286" font-size="12" font-weight="700" fill="var(--success)">底座②：Step 级状态对齐 (版本屏障 + 元数据锚点)</text>
+        <text x="432" y="305" font-size="12" fill="var(--foreground)">锚定每个 Step 边界：版本号 + DataLoader游标 + RNG种子</text>
+        <text x="432" y="323" font-size="12" fill="var(--muted-foreground)">隔离“计算中脏区”，确保恢复或落盘状态严格一致</text>
+      `;
+    }
+
+    function renderBase() {
+      return COMMON_DEFS + `
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--primary)">底座①：跨故障域状态冗余（以 DP=4、2台物理机、副本数=2 为例）</text>
+
+        <rect x="16" y="32" width="346" height="148" rx="8" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.4" />
+        <text x="28" y="52" font-size="12" font-weight="700" fill="var(--foreground)">物理机 Node 1（故障域 A）</text>
+
+        <rect x="28" y="62" width="154" height="106" rx="6" fill="var(--primary)" fill-opacity="0.06" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="105" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 0 (NPU 0)</text>
+        <rect x="38" y="90" width="134" height="30" rx="4" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" />
+        <text x="105" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">主分片: Opt-A</text>
+        <rect x="38" y="128" width="134" height="30" rx="4" fill="var(--card)" stroke="var(--muted-foreground)" stroke-dasharray="4 3" />
+        <text x="105" y="148" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">备: Opt-D (N2)</text>
+
+        <rect x="196" y="62" width="154" height="106" rx="6" fill="var(--primary)" fill-opacity="0.06" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="273" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 1 (NPU 1)</text>
+        <rect x="206" y="90" width="134" height="30" rx="4" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" />
+        <text x="273" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">主分片: Opt-B</text>
+        <rect x="206" y="128" width="134" height="30" rx="4" fill="var(--card)" stroke="var(--muted-foreground)" stroke-dasharray="4 3" />
+        <text x="273" y="148" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">备: Opt-C (N2)</text>
+
+        <line x1="364" y1="92" x2="454" y2="92" stroke="var(--primary)" stroke-width="1.8" class="anim-flow-slow" marker-end="url(#arr-primary)" />
+        <line x1="454" y1="126" x2="364" y2="126" stroke="var(--primary)" stroke-width="1.8" class="anim-flow-slow" marker-end="url(#arr-primary)" />
+        <text x="410" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="var(--primary)">A,B 互备</text>
+        <text x="410" y="146" text-anchor="middle" font-size="12" font-weight="600" fill="var(--primary)">C,D 互备</text>
+        <text x="410" y="166" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">跨机防单点</text>
+
+        <rect x="458" y="32" width="346" height="148" rx="8" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.4" />
+        <text x="470" y="52" font-size="12" font-weight="700" fill="var(--foreground)">物理机 Node 2（故障域 B）</text>
+
+        <rect x="470" y="62" width="154" height="106" rx="6" fill="var(--primary)" fill-opacity="0.06" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="547" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 2 (NPU 2)</text>
+        <rect x="480" y="90" width="134" height="30" rx="4" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" />
+        <text x="547" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">主分片: Opt-C</text>
+        <rect x="480" y="128" width="134" height="30" rx="4" fill="var(--success)" fill-opacity="0.14" stroke="var(--success)" stroke-dasharray="4 3" />
+        <text x="547" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">备: Opt-A (N1)</text>
+
+        <rect x="638" y="62" width="154" height="106" rx="6" fill="var(--primary)" fill-opacity="0.06" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="715" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 3 (NPU 3)</text>
+        <rect x="648" y="90" width="134" height="30" rx="4" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" />
+        <text x="715" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">主分片: Opt-D</text>
+        <rect x="648" y="128" width="134" height="30" rx="4" fill="var(--success)" fill-opacity="0.14" stroke="var(--success)" stroke-dasharray="4 3" />
+        <text x="715" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">备: Opt-B (N1)</text>
+
+        <line x1="16" y1="194" x2="804" y2="194" stroke="var(--card-border)" stroke-width="1" />
+        <text x="16" y="216" font-size="13" font-weight="700" fill="var(--success)">底座②：Step 级状态对齐（Commit 安全提交点 vs 计算中 Dirty 脏区）</text>
+
+        <line x1="36" y1="258" x2="788" y2="258" stroke="var(--border)" stroke-width="3" />
+        <circle cx="110" cy="258" r="9" fill="var(--success)" />
+        <text x="110" y="241" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">安全锚点 v=1024</text>
+
+        <rect x="190" y="232" width="446" height="52" rx="7" fill="var(--error)" fill-opacity="0.06" stroke="var(--error)" stroke-dasharray="5 3" />
+        <text x="413" y="249" text-anchor="middle" font-size="12" font-weight="600" fill="var(--error)">⚡ Step 1025 故障窗口（状态可能半写/污染，不可直接落盘或续训）</text>
+
+        <rect x="204" y="256" width="134" height="22" rx="4" fill="var(--card)" stroke="var(--card-border)" />
+        <text x="271" y="271" text-anchor="middle" font-size="12" fill="var(--foreground)">Forward / Backward</text>
+        <rect x="350" y="256" width="116" height="22" rx="4" fill="var(--card)" stroke="var(--card-border)" />
+        <text x="408" y="271" text-anchor="middle" font-size="12" fill="var(--foreground)">AllReduce 梯度</text>
+        <rect x="478" y="256" width="144" height="22" rx="4" fill="var(--warning)" fill-opacity="0.16" stroke="var(--warning)" />
+        <text x="550" y="271" text-anchor="middle" font-size="12" fill="var(--warning)">Opt.Step (错峰提交)</text>
+
+        <circle cx="722" cy="258" r="9" fill="var(--card)" stroke="var(--success)" stroke-width="2.5" />
+        <text x="722" y="241" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">下一锚点 v=1025</text>
+
+        <rect x="16" y="298" width="788" height="44" rx="7" fill="var(--success)" fill-opacity="0.08" stroke="var(--success)" stroke-opacity="0.4" />
+        <text x="32" y="317" font-size="12" font-weight="700" fill="var(--success)">锚点绑定 3 项元数据：</text>
+        <text x="172" y="317" font-size="12" fill="var(--foreground)">[1] 权重 &amp; Opt 版本号 (v=1024)</text>
+        <text x="394" y="317" font-size="12" fill="var(--foreground)">[2] DataLoader 游标 (#1025)</text>
+        <text x="602" y="317" font-size="12" fill="var(--foreground)">[3] 全卡 RNG 随机数种子</text>
+        <text x="32" y="335" font-size="12" fill="var(--muted-foreground)">* 前/反向阶段权重本身未改写；Opt.Step 更新阶段借助状态机与主副顺序提交，避免主副同时写坏，确保必能退回干净边界。</text>
+      `;
+    }
+
+    function renderStepRecovery(step) {
+      const r0Broken = step === 0;
+      const r0Syncing = step === 1;
+      const r0Aligned = step === 2;
+      const r0Stroke = r0Broken ? "var(--error)" : (r0Syncing ? "var(--primary)" : "var(--success)");
+      const r0Fill = r0Broken ? "var(--error)" : (r0Syncing ? "var(--primary)" : "var(--success)");
+      const r0Status = r0Broken ? "⚡ HBM UCE / 瞬断" : (r0Syncing ? "隔离坏页 · 接收副本" : (r0Aligned ? "已回退至 v=1024" : "✓ 重算 Step 1025"));
+      const optAText = r0Broken ? "主: Opt-A [受损]" : (r0Syncing ? "主: Opt-A [回填中]" : "主: Opt-A [v=1024 ✓]");
+      const optAStroke = r0Broken ? "var(--error)" : (r0Syncing ? "var(--primary)" : "var(--success)");
+      const r2Highlight = step === 1;
+      const allAlignHighlight = step === 2 || step === 3;
+
+      return COMMON_DEFS + `
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--primary)">组装 A：Step 快恢 — 第 ${step + 1}/4 步</text>
+        <rect x="612" y="6" width="192" height="28" rx="6" fill="var(--card)" stroke="var(--card-border)" stroke-dasharray="4 3" />
+        <text x="708" y="24" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">云存储 (OBS/SFS)：0 I/O 未触碰</text>
+
+        <rect x="16" y="42" width="356" height="178" rx="8" fill="var(--card)" stroke="${r0Broken ? 'var(--error)' : 'var(--card-border)'}" stroke-width="${r0Broken ? 2 : 1.4}" />
+        <text x="28" y="62" font-size="12" font-weight="700" fill="var(--foreground)">Node 1（进程存活 · 不重启 Pod）</text>
+
+        <rect x="28" y="72" width="160" height="136" rx="6" fill="${r0Fill}" fill-opacity="0.08" stroke="${r0Stroke}" stroke-width="1.8" class="${r0Broken ? 'anim-pulse' : ''}" />
+        <text x="108" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 0 (故障卡)</text>
+        <text x="108" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="${r0Stroke}">${r0Status}</text>
+        <rect x="38" y="120" width="140" height="34" rx="4" fill="${r0Fill}" fill-opacity="0.16" stroke="${optAStroke}" stroke-width="1.4" />
+        <text x="108" y="141" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${optAText}</text>
+        <rect x="38" y="162" width="140" height="34" rx="4" fill="var(--card)" stroke="var(--card-border)" stroke-dasharray="3 3" />
+        <text x="108" y="183" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">副本: Opt-D</text>
+
+        <rect x="200" y="72" width="160" height="136" rx="6" fill="var(--card)" stroke="${allAlignHighlight ? 'var(--success)' : 'var(--card-border)'}" stroke-width="${allAlignHighlight ? 1.6 : 1.2}" />
+        <text x="280" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 1 (健康)</text>
+        <text x="280" y="110" text-anchor="middle" font-size="12" fill="${allAlignHighlight ? 'var(--success)' : 'var(--muted-foreground)'}">${step === 0 ? '等待暂停' : (step === 1 ? '保持驻留' : (step === 2 ? '对齐 v=1024' : '✓ 重算 Step 1025'))}</text>
+        <rect x="210" y="120" width="140" height="34" rx="4" fill="var(--primary)" fill-opacity="0.10" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="280" y="141" text-anchor="middle" font-size="12" fill="var(--foreground)">主: Opt-B</text>
+        <rect x="210" y="162" width="140" height="34" rx="4" fill="var(--card)" stroke="var(--card-border)" stroke-dasharray="3 3" />
+        <text x="280" y="183" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">副本: Opt-C</text>
+
+        <rect x="448" y="42" width="356" height="178" rx="8" fill="var(--card)" stroke="${r2Highlight ? 'var(--primary)' : 'var(--card-border)'}" stroke-width="${r2Highlight ? 2 : 1.4}" />
+        <text x="460" y="62" font-size="12" font-weight="700" fill="var(--foreground)">Node 2（健康节点 · 提供副本）</text>
+
+        <rect x="460" y="72" width="160" height="136" rx="6" fill="${r2Highlight ? 'var(--primary)' : 'var(--card)'}" fill-opacity="${r2Highlight ? '0.08' : '1'}" stroke="${r2Highlight ? 'var(--primary)' : (allAlignHighlight ? 'var(--success)' : 'var(--card-border)')}" stroke-width="${r2Highlight || allAlignHighlight ? 1.8 : 1.2}" />
+        <text x="540" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 2 (副本源)</text>
+        <text x="540" y="110" text-anchor="middle" font-size="12" font-weight="${r2Highlight ? '600' : '400'}" fill="${r2Highlight ? 'var(--primary)' : (allAlignHighlight ? 'var(--success)' : 'var(--muted-foreground)')}">${step === 1 ? '发送健康 Opt-A' : (step === 2 ? '对齐 v=1024' : (step === 3 ? '✓ 重算 Step 1025' : '持有完好副本'))}</text>
+        <rect x="470" y="120" width="140" height="34" rx="4" fill="var(--primary)" fill-opacity="0.10" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="540" y="141" text-anchor="middle" font-size="12" fill="var(--foreground)">主: Opt-C</text>
+        <rect x="470" y="162" width="140" height="34" rx="4" fill="${r2Highlight ? 'var(--primary)' : 'var(--success)'}" fill-opacity="${r2Highlight ? '0.25' : '0.12'}" stroke="${r2Highlight ? 'var(--primary)' : 'var(--success)'}" stroke-width="${r2Highlight ? 2 : 1.2}" />
+        <text x="540" y="183" text-anchor="middle" font-size="12" font-weight="700" fill="${r2Highlight ? 'var(--primary)' : 'var(--success)'}">副本: Opt-A ★</text>
+
+        <rect x="632" y="72" width="160" height="136" rx="6" fill="var(--card)" stroke="${allAlignHighlight ? 'var(--success)' : 'var(--card-border)'}" stroke-width="${allAlignHighlight ? 1.6 : 1.2}" />
+        <text x="712" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 3 (健康)</text>
+        <text x="712" y="110" text-anchor="middle" font-size="12" fill="${allAlignHighlight ? 'var(--success)' : 'var(--muted-foreground)'}">${step === 2 ? '对齐 v=1024' : (step === 3 ? '✓ 重算 Step 1025' : '保持驻留')}</text>
+        <rect x="642" y="120" width="140" height="34" rx="4" fill="var(--primary)" fill-opacity="0.10" stroke="var(--primary)" stroke-opacity="0.5" />
+        <text x="712" y="141" text-anchor="middle" font-size="12" fill="var(--foreground)">主: Opt-D</text>
+        <rect x="642" y="162" width="140" height="34" rx="4" fill="var(--card)" stroke="var(--card-border)" stroke-dasharray="3 3" />
+        <text x="712" y="183" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">副本: Opt-B</text>
+
+        ${step === 1 ? `
+          <path d="M 470 179 C 380 232, 230 232, 178 148" fill="none" stroke="var(--primary)" stroke-width="3" class="anim-flow" marker-end="url(#arr-primary)" />
+          <rect x="304" y="204" width="212" height="24" rx="5" fill="var(--primary)" />
+          <text x="410" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-foreground)">调用底座①：RDMA直传 Opt-A 副本</text>
+        ` : ''}
+
+        <rect x="16" y="238" width="788" height="104" rx="8" fill="${step === 2 ? 'var(--success)' : 'var(--card)'}" fill-opacity="${step === 2 ? '0.07' : '1'}" stroke="${step === 2 ? 'var(--success)' : 'var(--card-border)'}" stroke-width="${step === 2 ? 2 : 1.3}" />
+        <text x="30" y="259" font-size="12" font-weight="700" fill="${step === 2 ? 'var(--success)' : 'var(--foreground)'}">底座② Step 对齐时间轴（${step === 0 ? '在 Step 1025 中途触发异常中断' : (step === 1 ? '暂锁在中断态，等待副本回填完成' : (step === 2 ? '全体 4 卡同步回滚到 v=1024 + 游标 #1025' : '从 Step 1025 起点重新推进，成功自愈！'))}）</text>
+
+        <line x1="60" y1="302" x2="760" y2="302" stroke="var(--border)" stroke-width="3" />
+        <circle cx="150" cy="302" r="10" fill="var(--success)" />
+        <text x="150" y="329" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">v=1024 (干净起点)</text>
+
+        ${step === 0 || step === 1 ? `
+          <line x1="160" y1="302" x2="430" y2="302" stroke="var(--error)" stroke-width="4" stroke-dasharray="6 4" />
+          <circle cx="430" cy="302" r="9" fill="var(--error)" class="anim-pulse" />
+          <text x="430" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="var(--error)">⚡ Step 1025 中途故障</text>
+          <text x="430" y="329" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">丢弃半截脏梯度</text>
+        ` : ''}
+
+        ${step === 2 ? `
+          <path d="M 430 293 Q 290 272 164 295" fill="none" stroke="var(--success)" stroke-width="2.5" class="anim-flow" marker-end="url(#arr-success)" />
+          <circle cx="430" cy="302" r="7" fill="var(--muted-foreground)" fill-opacity="0.4" />
+          <text x="296" y="280" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">调用底座②：全卡回退对齐游标与RNG</text>
+          <text x="430" y="329" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">已清理脏态</text>
+        ` : ''}
+
+        ${step === 3 ? `
+          <line x1="160" y1="302" x2="640" y2="302" stroke="var(--success)" stroke-width="4" class="anim-flow" marker-end="url(#arr-success)" />
+          <circle cx="660" cy="302" r="10" fill="var(--success)" />
+          <text x="410" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">原地重算 Step 1025 → 正常推进！</text>
+          <text x="660" y="329" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">v=1025 完成</text>
+        ` : `
+          <circle cx="660" cy="302" r="8" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+          <text x="660" y="329" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Step 1025 目标</text>
+        `}
+      `;
+    }
+
+    function renderTTP(step) {
+      const n1Dead = step < 3;
+      const assembling = step === 1;
+      const dumping = step === 2;
+      const rescheduled = step === 3;
+
+      return COMMON_DEFS + `
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--warning)">组装 B：临终遗言 TTP — 第 ${step + 1}/4 步</text>
+        <rect x="498" y="6" width="306" height="28" rx="6" fill="var(--warning)" fill-opacity="0.12" stroke="var(--warning)" />
+        <text x="651" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warning)">
+          ${step === 0 ? '云管控 (ClusterD)：监测宕机 → 下发 TTP' : (step === 1 ? '云管控：锁定存活拓扑，等待拼装全量' : (step === 2 ? '云管控：监控写盘超时，准备驱逐坏机' : '云调度 (Volcano)：已换新机 Node 1\' 续训'))}
+        </text>
+
+        ${n1Dead ? `
+          <rect x="16" y="44" width="234" height="176" rx="8" fill="var(--error)" fill-opacity="0.06" stroke="var(--error)" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="28" y="64" font-size="12" font-weight="700" fill="var(--error)">Node 1 [整机失联 / 驱逐]</text>
+          <rect x="28" y="76" width="210" height="58" rx="6" fill="var(--card)" stroke="var(--error)" stroke-opacity="0.5" />
+          <text x="133" y="100" text-anchor="middle" font-size="12" font-weight="600" fill="var(--error)">✕ Rank 0：Opt-A 丢失</text>
+          <text x="133" y="120" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">原地 Step 快恢无法修复</text>
+          <rect x="28" y="144" width="210" height="58" rx="6" fill="var(--card)" stroke="var(--error)" stroke-opacity="0.5" />
+          <text x="133" y="168" text-anchor="middle" font-size="12" font-weight="600" fill="var(--error)">✕ Rank 1：Opt-B 丢失</text>
+          <text x="133" y="188" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">即将被云调度器隔离移出</text>
+        ` : `
+          <rect x="16" y="44" width="234" height="176" rx="8" fill="var(--success)" fill-opacity="0.08" stroke="var(--success)" stroke-width="2" />
+          <text x="28" y="64" font-size="12" font-weight="700" fill="var(--success)">新机 Node 1'（云弹性池拉起）</text>
+          <rect x="28" y="76" width="210" height="58" rx="6" fill="var(--card)" stroke="var(--success)" />
+          <text x="133" y="100" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">✓ Rank 0'：已加载 Opt-A</text>
+          <text x="133" y="120" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">v=1024 · 重算 Step 1025</text>
+          <rect x="28" y="144" width="210" height="58" rx="6" fill="var(--card)" stroke="var(--success)" />
+          <text x="133" y="168" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">✓ Rank 1'：已加载 Opt-B</text>
+          <text x="133" y="188" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">v=1024 · 重算 Step 1025</text>
+        `}
+
+        <rect x="272" y="44" width="270" height="176" rx="8" fill="${assembling || dumping ? 'var(--warning)' : 'var(--card)'}" fill-opacity="${assembling || dumping ? '0.07' : '1'}" stroke="${assembling || dumping ? 'var(--warning)' : (rescheduled ? 'var(--success)' : 'var(--card-border)')}" stroke-width="${assembling || dumping || rescheduled ? 2 : 1.4}" />
+        <text x="284" y="64" font-size="12" font-weight="700" fill="var(--foreground)">Node 2（存活节点${assembling ? ' · 拼装全量中' : (dumping ? ' · 写盘后退出' : (rescheduled ? ' · 续训中' : ''))}）</text>
+
+        <rect x="284" y="76" width="118" height="130" rx="6" fill="var(--card)" stroke="${assembling ? 'var(--warning)' : 'var(--card-border)'}" stroke-width="${assembling ? 1.6 : 1.2}" />
+        <text x="343" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 2</text>
+        <rect x="292" y="106" width="102" height="38" rx="4" fill="var(--primary)" fill-opacity="0.14" stroke="var(--primary)" />
+        <text x="343" y="129" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">主: Opt-C</text>
+        <rect x="292" y="152" width="102" height="44" rx="4" fill="${assembling || dumping ? 'var(--warning)' : 'var(--success)'}" fill-opacity="0.22" stroke="${assembling || dumping ? 'var(--warning)' : 'var(--success)'}" stroke-width="1.5" />
+        <text x="343" y="171" text-anchor="middle" font-size="12" font-weight="700" fill="${assembling || dumping ? 'var(--warning)' : 'var(--success)'}">备: Opt-A ★</text>
+        <text x="343" y="189" text-anchor="middle" font-size="12" fill="var(--foreground)">${assembling || dumping ? '代写 N1 分片' : '完好在库'}</text>
+
+        <rect x="412" y="76" width="118" height="130" rx="6" fill="var(--card)" stroke="${assembling ? 'var(--warning)' : 'var(--card-border)'}" stroke-width="${assembling ? 1.6 : 1.2}" />
+        <text x="471" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Rank 3</text>
+        <rect x="420" y="106" width="102" height="38" rx="4" fill="var(--primary)" fill-opacity="0.14" stroke="var(--primary)" />
+        <text x="471" y="129" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">主: Opt-D</text>
+        <rect x="420" y="152" width="102" height="44" rx="4" fill="${assembling || dumping ? 'var(--warning)' : 'var(--success)'}" fill-opacity="0.22" stroke="${assembling || dumping ? 'var(--warning)' : 'var(--success)'}" stroke-width="1.5" />
+        <text x="471" y="171" text-anchor="middle" font-size="12" font-weight="700" fill="${assembling || dumping ? 'var(--warning)' : 'var(--success)'}">备: Opt-B ★</text>
+        <text x="471" y="189" text-anchor="middle" font-size="12" fill="var(--foreground)">${assembling || dumping ? '代写 N1 分片' : '完好在库'}</text>
+
+        <rect x="610" y="44" width="194" height="176" rx="8" fill="${dumping ? 'var(--warning)' : (rescheduled ? 'var(--success)' : 'var(--card)')}" fill-opacity="${dumping || rescheduled ? '0.09' : '1'}" stroke="${dumping ? 'var(--warning)' : (rescheduled ? 'var(--success)' : 'var(--card-border)')}" stroke-width="${dumping || rescheduled ? 2 : 1.4}" />
+        <text x="707" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">云缓存 &amp; 持久化存储</text>
+        <text x="707" y="84" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">MemFS → OBS / SFS / CPFS</text>
+
+        <rect x="624" y="98" width="166" height="108" rx="6" fill="var(--card)" stroke="${dumping ? 'var(--warning)' : (rescheduled ? 'var(--success)' : 'var(--card-border)')}" stroke-dasharray="${dumping || rescheduled ? 'none' : '4 3'}" />
+        ${step < 2 ? `
+          <text x="707" y="142" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">上次定时 CKPT</text>
+          <text x="707" y="162" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">(step=800 · 2小时前)</text>
+          <text x="707" y="186" text-anchor="middle" font-size="12" fill="var(--error)">若无遗言将丢 224 步!</text>
+        ` : `
+          <text x="707" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="${dumping ? 'var(--warning)' : 'var(--success)'}">★ 临终 CKPT (v=1024)</text>
+          <text x="707" y="144" text-anchor="middle" font-size="12" fill="var(--foreground)">完整分片 {A, B, C, D}</text>
+          <text x="707" y="164" text-anchor="middle" font-size="12" fill="var(--foreground)">游标 #1025 + RNG种子</text>
+          <text x="707" y="188" text-anchor="middle" font-size="12" font-weight="600" fill="${dumping ? 'var(--warning)' : 'var(--success)'}">${dumping ? '正在高速落盘...' : '已分发至新集群 ✓'}</text>
+        `}
+
+        ${dumping ? `
+          <line x1="544" y1="132" x2="606" y2="132" stroke="var(--warning)" stroke-width="3" class="anim-flow" marker-end="url(#arr-warning)" />
+          <text x="575" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">TTP写盘</text>
+        ` : ''}
+
+        ${rescheduled ? `
+          <line x1="608" y1="120" x2="546" y2="120" stroke="var(--success)" stroke-width="2.5" class="anim-flow" marker-end="url(#arr-success)" />
+          <path d="M 610 198 C 480 242, 300 242, 254 198" fill="none" stroke="var(--success)" stroke-width="2.5" class="anim-flow" marker-end="url(#arr-success)" />
+          <rect x="336" y="216" width="184" height="22" rx="4" fill="var(--success)" />
+          <text x="428" y="231" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-foreground)">加载临终 CKPT (v=1024)</text>
+        ` : ''}
+
+        <rect x="16" y="242" width="788" height="100" rx="8" fill="${dumping ? 'var(--warning)' : 'var(--card)'}" fill-opacity="${dumping ? '0.07' : '1'}" stroke="${dumping ? 'var(--warning)' : 'var(--card-border)'}" stroke-width="${dumping ? 2 : 1.3}" />
+        <text x="30" y="264" font-size="12" font-weight="700" fill="${dumping ? 'var(--warning)' : (rescheduled ? 'var(--success)' : 'var(--foreground)')}">
+          底座协同状态：${
+            step === 0 ? 'Node 1 彻底不可用，无法原地 Step 快恢 → 降级触发临终遗言 (TTP)'
+            : step === 1 ? '调用底座①：Node 2 虽只剩一半机器，但靠跨机副本凑齐了 100% 全局分片 {A, B, C, D}'
+            : step === 2 ? '调用底座②：清洗 Step 1025 半截脏态，严格对齐 v=1024 后紧急落盘，旧进程优雅退出'
+            : '云调度器拉起 Node 1\' 接力续训：虽然换了机器，进度损失仍被压缩在 ≤ 1 个 Step！'
+          }
+        </text>
+
+        <line x1="56" y1="302" x2="764" y2="302" stroke="var(--border)" stroke-width="3" />
+        <circle cx="96" cy="302" r="7" fill="var(--muted-foreground)" />
+        <text x="96" y="328" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">定时CKPT (Step 800)</text>
+
+        <line x1="103" y1="302" x2="510" y2="302" stroke="${step >= 2 ? 'var(--success)' : 'var(--warning)'}" stroke-width="3" stroke-dasharray="5 3" />
+        <text x="306" y="292" text-anchor="middle" font-size="12" font-weight="600" fill="${step >= 2 ? 'var(--success)' : 'var(--warning)'}">临终遗言成功挽救中间 224 个 Step 的算力!</text>
+
+        <circle cx="520" cy="302" r="10" fill="${step >= 2 ? 'var(--warning)' : 'var(--card)'}" stroke="var(--warning)" stroke-width="2.5" />
+        <text x="520" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">临终CKPT (v=1024)</text>
+
+        <line x1="530" y1="302" x2="700" y2="302" stroke="${rescheduled ? 'var(--success)' : 'var(--error)'}" stroke-width="3" class="${rescheduled ? 'anim-flow' : ''}" />
+        <circle cx="710" cy="302" r="9" fill="${rescheduled ? 'var(--success)' : 'var(--error)'}" />
+        <text x="710" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="${rescheduled ? 'var(--success)' : 'var(--error)'}">${rescheduled ? '新机完成 Step 1025 ✓' : '故障点 (Step 1025)'}</text>
+      `;
+    }
+
+    const CAPTIONS = {
+      overview: {
+        text: "<strong>核心本质：</strong>底层只维护一套<strong>跨机副本 + Step 锚点</strong>；轻故障走左侧 <strong>Step 快恢</strong>（卡间直传原地重算，0 云存储 IO），快恢失败或整机宕机则降级走右侧 <strong>临终遗言</strong>（存活卡拼装落盘 + 云调度换机接力）。",
+        tag: "共底座 · 强降级",
+        color: "var(--primary)"
+      },
+      base: {
+        text: "<strong>共享底座两要素：</strong>① <strong>状态冗余</strong>让每个主分片在跨物理机都有镜像，防单点全灭；② <strong>Step 对齐</strong>将权重版本、DataLoader 游标和 RNG 种子钉死在干净提交点，屏蔽计算中途的脏状态。",
+        tag: "平时常驻 · 低开销",
+        color: "var(--success)"
+      },
+      step: [
+        { text: "<strong>第 1 步（异常拦截）：</strong>Step 1025 中途 Rank 0 发生可恢复故障（如 HBM UCE/链路闪断），框架暂停全局推进，<strong>进程不退出</strong>。", tag: "1/4 故障感知", color: "var(--error)" },
+        { text: "<strong>第 2 步（组装底座①）：</strong>Rank 0 隔离坏页后，直接通过 RDMA/HCCS 从跨机 <strong>Rank 2 拉取完好的 Opt-A 副本</strong>回填，完全不碰远端云存储。", tag: "2/4 副本回填", color: "var(--primary)" },
+        { text: "<strong>第 3 步（组装底座②）：</strong>全体 4 张卡丢弃半截梯度，统一回退对齐到干净提交点 <strong>v=1024</strong>（同步恢复 DataLoader 游标 #1025 和 RNG 种子）。", tag: "3/4 Step对齐", color: "var(--success)" },
+        { text: "<strong>第 4 步（原地续训）：</strong>从头重算 Step 1025，全程秒级自愈，无需云调度器重建 Pod，有效算力几乎零损失。", tag: "4/4 秒级复活", color: "var(--success)" }
+      ],
+      ttp: [
+        { text: "<strong>第 1 步（不可逆重故障）：</strong>Node 1 整机失联（或 Step 快恢失败 / 云管控驱逐），Opt-A/B 随坏机丢失，ClusterD 判定降级并触发 <strong>TTP 临终遗言</strong>。", tag: "1/4 降级触发", color: "var(--error)" },
+        { text: "<strong>第 2 步（组装底座①）：</strong>存活的 Node 2 虽然只剩半数节点，但恰好握有 Node 1 的跨机副本（备 Opt-A/B），直接拼装出 <strong>100% 完整的全局状态</strong>。", tag: "2/4 存活拼装", color: "var(--warning)" },
+        { text: "<strong>第 3 步（组装底座② + 落盘）：</strong>清洗掉 Step 1025 的脏状态，严格锁定 <strong>v=1024</strong>，通过 MemFS 缓冲高速刷入云存储生成“临终 CKPT”，随后旧进程优雅退出。", tag: "3/4 临终落盘", color: "var(--warning)" },
+        { text: "<strong>第 4 步（云端换机接力）：</strong>云调度器隔离坏机并拉起新机 Node 1'，加载临终 CKPT 从 Step 1025 续训——换了新机器，进度损失仍锁死在 ≤1 个 Step。", tag: "4/4 云端接力", color: "var(--success)" }
+      ]
+    };
+
+    function stopPlay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      playBtn.textContent = "▶ 演示";
+    }
+
+    function updateUI() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === currentTab;
+        btn.style.backgroundColor = active ? "var(--primary)" : "var(--card)";
+        btn.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+        btn.style.borderColor = active ? "var(--primary)" : "var(--card-border)";
+      });
+
+      const hasSteps = currentTab === "step" || currentTab === "ttp";
+      stepControls.classList.toggle("show", hasSteps);
+
+      if (hasSteps) {
+        stepPills.innerHTML = "";
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = `${i + 1}`;
+          b.className = "step-pill";
+          if (i === currentStep) {
+            const c = currentTab === "step" ? "var(--primary)" : "var(--warning)";
+            b.style.backgroundColor = c;
+            b.style.color = "var(--primary-foreground)";
+            b.style.borderColor = c;
+          } else {
+            b.style.backgroundColor = "var(--card)";
+            b.style.color = "var(--muted-foreground)";
+            b.style.borderColor = "var(--card-border)";
+          }
+          b.addEventListener("click", () => { stopPlay(); currentStep = i; updateUI(); });
+          stepPills.appendChild(b);
+        }
+      }
+
+      if (currentTab === "overview") svg.innerHTML = renderOverview();
+      else if (currentTab === "base") svg.innerHTML = renderBase();
+      else if (currentTab === "step") svg.innerHTML = renderStepRecovery(currentStep);
+      else if (currentTab === "ttp") svg.innerHTML = renderTTP(currentStep);
+
+      const cap = hasSteps ? CAPTIONS[currentTab][currentStep] : CAPTIONS[currentTab];
+      captionText.innerHTML = cap.text;
+      captionTag.textContent = cap.tag;
+      captionTag.style.color = cap.color;
+      captionTag.style.borderColor = cap.color;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => { stopPlay(); currentTab = btn.dataset.tab; currentStep = 0; updateUI(); });
+    });
+    playBtn.addEventListener("click", () => {
+      if (playTimer) { stopPlay(); return; }
+      playBtn.textContent = "❚❚ 暂停";
+      playTimer = setInterval(() => { currentStep = (currentStep + 1) % 4; updateUI(); }, 2200);
+    });
+
+    const savedTheme = localStorage.getItem("kb-theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+      localStorage.setItem("kb-theme", cur);
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>

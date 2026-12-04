@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Base · 通用技术知识库</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .btn-primary { color: #0b1120; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 18px;
+    }
+    .search {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--primary); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .card-top { display: flex; flex-direction: column; gap: 8px; }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .domain-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .date { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .card h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .link-pill.interactive {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .link-pill.pdf {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .link-pill.doc {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Knowledge Base</h1>
+        <p>个人通用技术知识管理库 · 架构图解、交互式原理演示与工程笔记沉淀</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/freedom-lwx/knowledge-base" target="_blank" rel="noopener">GitHub 仓库</a>
+        <button class="btn" id="themeBtn" type="button">切换深浅主题</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search" type="search" placeholder="搜索专题标题、关键词（如 Step快恢、临终遗言、跨超、断点续训）..." />
+      <div class="filters" id="domainFilters"></div>
+    </div>
+
+    <main class="grid" id="topicGrid"></main>
+
+    <footer>
+      <span>按 <code>topics/&lt;domain&gt;/&lt;topic&gt;/</code> 组织，可无限累积新领域与专题。</span>
+      <span>Maintained by freedom-lwx</span>
+    </footer>
+  </div>
+
+  <script>
+    // 新增知识专题时，只需在此数组追加一条记录即可自动渲染到门户
+    const TOPICS = [
+      {
+        domain: "AI Infra",
+        date: "2026-12-04",
+        title: "云端大模型训练高可用（HA）全景：断点续训、Step 快恢、临终遗言与跨超节点架构",
+        summary: "系统拆解云端大模型训练 L0~L4 五级容错防线与三大底层底座，厘清断点续训层级定位，图解共享内存副本+Step 对齐底座对 Step 快恢与临终遗言（TTP）的双重组装，并深入剖析跨超节点（SuperNode / SuperPoD）场景特殊挑战与落地避坑。",
+        tags: ["大模型训练", "高可用 HA", "Step快恢", "临终遗言 TTP", "断点续训", "跨超节点"],
+        links: [
+          { label: "交互图解：高可用全景", href: "./topics/ai-infra/llm-training-ha/interactive-panorama.html", kind: "interactive" },
+          { label: "交互图解：底座与组装", href: "./topics/ai-infra/llm-training-ha/interactive-architecture.html", kind: "interactive" },
+          { label: "7 页高清矢量 PDF", href: "./topics/ai-infra/llm-training-ha/llm-training-ha-architecture.pdf", kind: "pdf" },
+          { label: "Markdown 笔记", href: "https://github.com/freedom-lwx/knowledge-base/blob/main/topics/ai-infra/llm-training-ha/README.md", kind: "doc" }
+        ]
+      }
+    ];
+
+    let activeDomain = "全部";
+    const grid = document.getElementById("topicGrid");
+    const filtersEl = document.getElementById("domainFilters");
+    const searchInput = document.getElementById("searchInput");
+
+    const domains = ["全部", ...Array.from(new Set(TOPICS.map(t => t.domain)))];
+
+    function renderFilters() {
+      filtersEl.innerHTML = domains.map(d =>
+        `<button class="chip ${d === activeDomain ? "active" : ""}" data-domain="${d}" type="button">${d}</button>`
+      ).join("");
+      filtersEl.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeDomain = btn.dataset.domain;
+          renderFilters();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const filtered = TOPICS.filter(t => {
+        const domainOk = activeDomain === "全部" || t.domain === activeDomain;
+        const text = `${t.title} ${t.summary} ${t.domain} ${t.tags.join(" ")}`.toLowerCase();
+        return domainOk && (!q || text.includes(q));
+      });
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p>未找到匹配的专题内容，请更换关键词。</p></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(t => `
+        <article class="card">
+          <div class="card-top">
+            <div class="meta-row">
+              <span class="domain-tag">${t.domain}</span>
+              <span class="date">${t.date}</span>
+            </div>
+            <h2>${t.title}</h2>
+            <p>${t.summary}</p>
+            <div class="tags">${t.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+          </div>
+          <div class="links">
+            ${t.links.map(l => `<a class="link-pill ${l.kind}" href="${l.href}">${l.label}</a>`).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", renderGrid);
+
+    const savedTheme = localStorage.getItem("kb-theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+      localStorage.setItem("kb-theme", cur);
+    });
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
