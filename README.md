@@ -1,9 +1,9 @@
-# Personal Knowledge Base
+# FreedomTOT Knowledge Base (`freedomtot-kb`)
 
-通用技术知识管理库，用于长期沉淀架构设计、原理拆解、高清图解 PDF、交互式可视化页面与工程实践笔记。
+**FreedomTOT** 的个人通用技术知识管理库，用于长期沉淀架构设计、原理拆解、高清图解 PDF、交互式可视化页面与工程实践笔记。
 
-> **在线门户（GitHub Pages）**：开启 Pages 后可直接在线浏览门户与所有交互式架构图解  
-> `https://freedom-lwx.github.io/knowledge-base/`
+> **在线门户（GitHub Pages）**：可直接在线浏览门户与所有交互式架构图解  
+> `https://freedom-lwx.github.io/freedomtot-kb/`
 
 ---
 
@@ -12,7 +12,7 @@
 每个技术领域对应 `topics/<domain>/`，每个独立专题自包含于 `topics/<domain>/<topic>/` 下，便于按需检索、分享与版本管理：
 
 ```text
-knowledge-base/
+freedomtot-kb/
 ├── README.md                  # 知识库总索引（本文件）
 ├── index.html                 # 静态知识库门户（支持 GitHub Pages 在线检索与浏览）
 └── topics/
