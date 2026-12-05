@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>交互式架构图模板 · FreedomTOT KB</title>
+  <style>
+    /* 标准语义主题变量：自动匹配 AstroPaper 亮/暗配色 */
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --card-border: #263244;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .page-shell { max-width: 1080px; margin: 0 auto; padding: 20px 20px 44px; }
+    /* ?embed=1 嵌入 AstroPaper 文章正文时自动隐藏顶栏与外边距 */
+    body.embed .page-shell { max-width: 100%; padding: 0; }
+    body.embed .topbar { display: none; }
+    body.embed .panel { border-radius: 8px; padding: 12px 14px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border);
+    }
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; }
+    .topbar p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 7px;
+      border: 1px solid var(--card-border); background: var(--card); color: var(--foreground);
+      font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .panel { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; }
+    svg { display: block; width: 100%; height: auto; }
+    svg text { font-family: inherit; user-select: none; }
+    .clickable { cursor: pointer; transition: opacity 0.15s ease; }
+    .clickable:hover { opacity: 0.9; }
+    .inspector {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border);
+      font-size: 13px; color: var(--foreground);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="topbar">
+      <div>
+        <h1>在此填写交互图标题</h1>
+        <p>一句话副标题说明 · 点击下方模块查看详情</p>
+      </div>
+      <div class="nav-btns">
+        <a class="btn" href="../../../">← FreedomTOT KB</a>
+        <button class="btn" id="themeBtn" type="button">深浅主题</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <!-- 建议 viewBox 宽度 820~860，高度 320~360，字号不小于 12px -->
+      <svg id="canvas" viewBox="0 0 820 320" role="img" aria-label="交互式架构图"></svg>
+      <div id="inspector" class="inspector">点击图中模块查看说明。</div>
+    </div>
+  </div>
+
+  <script>
+    // 自动识别 ?embed=1 嵌入模式并实时联动父页面 AstroPaper 深浅主题
+    function syncParentTheme() {
+      try {
+        if (window.parent && window.parent !== window) {
+          const pTheme = window.parent.document.documentElement.getAttribute("data-theme");
+          if (pTheme) {
+            document.documentElement.setAttribute("data-theme", pTheme);
+            return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+      syncParentTheme();
+      try {
+        const obs = new MutationObserver(syncParentTheme);
+        obs.observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      } catch (_) {}
+    } else {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+    });
+
+    // 在此处编写你的交互式 SVG 渲染逻辑
+  </script>
+</body>
+</html>
